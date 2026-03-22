@@ -37,8 +37,22 @@ fn read_source(path: &str) -> anyhow::Result<(String, String)> {
     }
 }
 
+const PIKRU_VERSION: &str = "1.2.0";
+
+fn version_string() -> String {
+    format!("{} (pikru {})", env!("CARGO_PKG_VERSION"), PIKRU_VERSION)
+}
+
 fn main() -> ExitCode {
-    let args: Args = figue::from_std_args().unwrap();
+    let config = figue::builder::<Args>()
+        .expect("schema error")
+        .help(|h| h.program_name("pikru").version(version_string()))
+        .cli(|cli| {
+            let a: Vec<String> = std::env::args().skip(1).collect();
+            cli.args(a)
+        })
+        .build();
+    let args: Args = figue::Driver::new(config).run().unwrap();
 
     // Validate flag combinations
     if args.validate && args.dark_mode {
