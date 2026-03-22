@@ -1,0 +1,13 @@
+[package]
+name = "pikru-cli"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90.0"
+description = "CLI tool for rendering pikchr diagrams to SVG"
+license = "MIT"
+
+[dependencies]
+anyhow = "1"
+facet = "0.44"
+figue = "2"
+pikru = "1.2"
