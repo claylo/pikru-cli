@@ -70,29 +70,20 @@ fn main() -> ExitCode {
             }
         };
 
-        if args.validate {
-            // Parse-only validation
-            if let Err(e) = pikru::parse::parse(&source) {
-                eprint!("{}", e.to_report(&name, &source));
-                had_error = true;
-                if args.dont_stop {
-                    continue;
-                } else {
-                    return ExitCode::from(1);
-                }
+        // Pre-parse to get correct filename in ariadne diagnostics.
+        // pikchr_with_options() parses again internally but hardcodes "<input>" as source name.
+        if let Err(e) = pikru::parse::parse(&source) {
+            eprint!("{}", e.to_report(&name, &source));
+            had_error = true;
+            if args.dont_stop {
+                continue;
+            } else {
+                return ExitCode::from(1);
             }
-        } else {
-            // Parse first for correct filename in diagnostics
-            if let Err(e) = pikru::parse::parse(&source) {
-                eprint!("{}", e.to_report(&name, &source));
-                had_error = true;
-                if args.dont_stop {
-                    continue;
-                } else {
-                    return ExitCode::from(1);
-                }
-            }
-            // Render
+        }
+
+        if !args.validate {
+            // Render (validate-only stops after the pre-parse above)
             match pikru::pikchr_with_options(&source, &opts) {
                 Ok(svg) => print!("{}", svg),
                 Err(report) => {
