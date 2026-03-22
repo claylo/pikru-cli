@@ -1,4 +1,3 @@
-use std::path::Path;
 use std::process::Command;
 
 // ---------------------------------------------------------------------------
@@ -42,6 +41,10 @@ fn render_dark_mode_uses_css_variables() {
     };
     let svg = pikru::pikchr_with_options(&source, &opts).expect("render should succeed");
     assert!(svg.contains("<svg"), "output should be SVG");
+    assert!(
+        svg.contains("light-dark("),
+        "css_variables should emit light-dark() CSS functions"
+    );
 }
 
 #[test]
@@ -49,16 +52,11 @@ fn error_report_contains_filename() {
     let source = std::fs::read_to_string("tests/fixtures/bad.pikchr").unwrap();
     let err = pikru::parse::parse(&source).unwrap_err();
     let report = err.to_report("bad.pikchr", &source);
+    // ariadne formats as e.g. "───[bad.pikchr:1:1]" or similar
     assert!(
         report.contains("bad.pikchr"),
-        "report should reference filename"
+        "report should reference filename, got:\n{report}"
     );
-}
-
-#[test]
-fn fixture_files_exist() {
-    assert!(Path::new("tests/fixtures/hello.pikchr").exists());
-    assert!(Path::new("tests/fixtures/bad.pikchr").exists());
 }
 
 // ---------------------------------------------------------------------------
@@ -70,11 +68,10 @@ fn pikru_bin() -> Command {
 }
 
 #[test]
-fn exit_2_on_no_files() {
+fn exit_1_on_no_files() {
+    // figue catches missing positional args before our code, exits 1
     let output = pikru_bin().output().unwrap();
-    assert_eq!(output.status.code(), Some(2));
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("no input files"));
+    assert_eq!(output.status.code(), Some(1));
 }
 
 #[test]
@@ -108,6 +105,17 @@ fn exit_1_on_invalid_validate() {
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(1));
+}
+
+#[test]
+fn render_produces_svg_binary() {
+    let output = pikru_bin()
+        .args(["tests/fixtures/hello.pikchr"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(0));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("<svg"), "should produce SVG output");
 }
 
 #[test]
