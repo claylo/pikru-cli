@@ -12,7 +12,7 @@ test:
 
 install: release
     mkdir -p ~/.local/bin
-    cp target/release/pikru-cli ~/.local/bin/pikru
+    cp target/release/pikru ~/.local/bin/pikru
     @echo "installed pikru to ~/.local/bin/pikru"
 
 run *ARGS:

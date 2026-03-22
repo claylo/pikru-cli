@@ -6,6 +6,10 @@ rust-version = "1.90.0"
 description = "CLI tool for rendering pikchr diagrams to SVG"
 license = "MIT"
 
+[[bin]]
+name = "pikru"
+path = "src/main.rs"
+
 [dependencies]
 anyhow = "1"
 facet = "0.44"

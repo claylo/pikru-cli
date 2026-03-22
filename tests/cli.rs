@@ -64,7 +64,7 @@ fn error_report_is_nonempty_diagnostic() {
 // ---------------------------------------------------------------------------
 
 fn pikru_bin() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_pikru-cli"))
+    Command::new(env!("CARGO_BIN_EXE_pikru"))
 }
 
 #[test]

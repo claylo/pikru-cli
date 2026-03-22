@@ -11,11 +11,11 @@ struct Args {
     validate: bool,
 
     /// Generate dark-mode SVG (CSS variables)
-    #[facet(args::named)]
+    #[facet(args::named, rename = "dark-mode")]
     dark_mode: bool,
 
     /// Continue processing after errors
-    #[facet(args::named)]
+    #[facet(args::named, rename = "dont-stop")]
     dont_stop: bool,
 
     /// Input files ("-" for stdin)
