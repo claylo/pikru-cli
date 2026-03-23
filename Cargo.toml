@@ -14,4 +14,5 @@ path = "src/main.rs"
 anyhow = "1"
 facet = "0.44"
 figue = "2"
-pikru = "1.2"
+# pikru = { path = "../forks/pikru" }
+pikru = "1"
